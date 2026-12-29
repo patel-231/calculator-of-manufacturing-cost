@@ -87,11 +87,14 @@
               <label class="input-card"><span>Assembly labour <small>₹ / valve</small></span><span class="currency-input"><b>₹</b><input data-setting="assemblyLabour" type="number" min="0" step="0.01"></span></label>
               <label class="input-card"><span>Assembly machine <small>₹ / valve</small></span><span class="currency-input"><b>₹</b><input data-setting="assemblyMachine" type="number" min="0" step="0.01"></span></label>
               <label class="input-card"><span>Consumables &amp; testing <small>₹ / valve</small></span><span class="currency-input"><b>₹</b><input data-setting="assemblyOther" type="number" min="0" step="0.01"></span></label>
-              <label class="input-card"><span>Monthly factory expenses <small>₹ / month</small></span><span class="currency-input"><b>₹</b><input data-setting="monthlyExpenses" type="number" min="0" step="0.01"></span></label>
-              <label class="input-card"><span>Productive machine hours <small>hours / month</small></span><span class="number-input"><input data-setting="productiveHours" type="number" min="0" step="0.01"><b>hrs</b></span></label>
-              <label class="input-card"><span>Machine time per valve <small>hours / valve</small></span><span class="number-input"><input data-setting="machineHoursPerUnit" type="number" min="0" step="0.001"><b>hrs</b></span></label>
+              <label class="input-card"><span>Monthly electricity bill <small>₹ / month</small></span><span class="currency-input"><b>₹</b><input data-setting="monthlyElectricity" type="number" min="0" step="0.01"></span></label>
+              <label class="input-card"><span>Monthly labour cost <small>₹ / month</small></span><span class="currency-input"><b>₹</b><input data-setting="monthlyLabour" type="number" min="0" step="0.01"></span></label>
+              <label class="input-card"><span>Machine working time <small>hours / day</small></span><span class="number-input"><input data-setting="machineHoursPerDay" type="number" min="0" step="0.1"><b>hrs</b></span></label>
+              <label class="input-card"><span>Daily production <small>products / day</small></span><span class="number-input"><input data-setting="productionPerDay" type="number" min="0" step="1"><b>units</b></span></label>
+              <label class="input-card"><span>Working days <small>days / month</small></span><span class="number-input"><input data-setting="workingDaysPerMonth" type="number" min="0" max="31" step="1"><b>days</b></span></label>
             </div>
-            <div class="overhead-result"><span><span class="result-icon">◷</span> Factory overhead per valve <small id="overhead-breakdown">₹0.00 / machine hour</small></span><strong id="overhead-total">₹0.00</strong></div>
+            <div class="overhead-result"><span><span class="result-icon">◷</span> Electricity &amp; labour overhead per product <small id="overhead-breakdown">Enter daily production and machine hours</small></span><strong id="overhead-total">₹0.00</strong></div>
+            <div class="formula-note"><span class="formula-icon">↵</span> Press Enter to jump to the next field. Monthly labour here should exclude wages already counted as component or assembly labour.</div>
           </section>
 
           <div class="two-column">

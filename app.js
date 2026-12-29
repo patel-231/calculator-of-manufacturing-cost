@@ -17,7 +17,8 @@
     ],
     settings: {
       assemblyLabour: 5, assemblyMachine: 2, assemblyOther: 3,
-      monthlyExpenses: 70000, productiveHours: 700, machineHoursPerUnit: 0.1,
+      monthlyElectricity: 30000, monthlyLabour: 15000,
+      machineHoursPerDay: 10, productionPerDay: 175, workingDaysPerMonth: 26,
       bagCost: 0.5, smallBoxCost: 12, valvesPerBox: 20, cartonCost: 40, boxesPerCarton: 5,
       transportCost: 1500, deliveredQuantity: 500, profitMethod: "margin", profitPercent: 20
     }
@@ -43,7 +44,7 @@
   function renderMaterials() {
     const body = $("#materials-body");
     if (!state.materials.length) {
-      body.innerHTML = '<tr><td colspan="6" class="empty-note">Add a raw material to start building your bill of materials.</td></tr>';
+      body.innerHTML = '<tr><td colspan="7" class="empty-note">Add a raw material to start building your bill of materials.</td></tr>';
       return;
     }
     body.innerHTML = state.materials.map(material => `
@@ -130,10 +131,15 @@
       return sum;
     }, { gross: 0, scrap: 0, net: 0 });
     const assembly = number(state.settings.assemblyLabour) + number(state.settings.assemblyMachine) + number(state.settings.assemblyOther);
-    const monthlyExpenses = number(state.settings.monthlyExpenses);
-    const productiveHours = number(state.settings.productiveHours);
+    const monthlyExpenses = number(state.settings.monthlyElectricity) + number(state.settings.monthlyLabour);
+    const workingDays = number(state.settings.workingDaysPerMonth);
+    const machineHoursPerDay = number(state.settings.machineHoursPerDay);
+    const productionPerDay = number(state.settings.productionPerDay);
+    const productiveHours = machineHoursPerDay * workingDays;
     const overheadRate = productiveHours > 0 ? monthlyExpenses / productiveHours : 0;
-    const overhead = overheadRate * number(state.settings.machineHoursPerUnit);
+    const machineHoursPerUnit = productionPerDay > 0 ? machineHoursPerDay / productionPerDay : 0;
+    const overhead = overheadRate * machineHoursPerUnit;
+    const estimatedMonthlyProduction = productionPerDay * workingDays;
     const valvesPerBox = Math.max(1, number(state.settings.valvesPerBox));
     const boxesPerCarton = Math.max(1, number(state.settings.boxesPerCarton));
     const packaging = number(state.settings.bagCost) +
@@ -148,7 +154,7 @@
     const selling = state.settings.profitMethod === "margin"
       ? delivered / Math.max(0.0001, 1 - Math.min(percent, 99.99) / 100)
       : delivered * (1 + percent / 100);
-    return { components, assembly, overhead, overheadRate, packaging, transport, grossManufacturing, netManufacturing, delivered, selling };
+    return { components, assembly, overhead, overheadRate, machineHoursPerUnit, estimatedMonthlyProduction, packaging, transport, grossManufacturing, netManufacturing, delivered, selling };
   }
 
   function updateResults() {
@@ -159,7 +165,7 @@
     setText("delivered-total", money(result.delivered));
     setText("selling-total", money(result.selling));
     setText("overhead-total", money(result.overhead));
-    setText("overhead-breakdown", `${money(result.overheadRate)} / machine hour`);
+    setText("overhead-breakdown", `${money(result.overheadRate)} / machine hour · ${result.estimatedMonthlyProduction} units / month`);
     setText("packaging-total", money(result.packaging));
     setText("transport-total", money(result.transport));
     setText("breakdown-components", money(result.components.gross));
@@ -190,39 +196,36 @@
     updateResults();
   }
 
-  function renderMaterialsPreservingFocus(activeElement) {
-    const row = activeElement.closest("[data-material-id]");
-    const field = activeElement.dataset.materialField;
-    const selection = activeElement.type === "text" ? activeElement.selectionStart : null;
-    const id = row?.dataset.materialId;
-    renderMaterials();
-    if (!id || !field) return;
-    const replacement = $(`[data-material-id="${CSS.escape(id)}"] [data-material-field="${CSS.escape(field)}"]`);
-    if (replacement) {
-      replacement.focus();
-      if (selection !== null && replacement.type === "text") replacement.setSelectionRange(selection, selection);
-    }
-  }
+  function refreshEditableDisplays() {
+    state.materials.forEach(material => {
+      const row = $(`[data-material-id="${CSS.escape(material.id)}"]`);
+      if (row) row.querySelector(".effective-rate").textContent = money(effectiveRate(material));
+    });
 
-  function renderComponentsPreservingFocus(activeElement) {
-    const card = activeElement.closest("[data-component-id]");
-    const componentId = card?.dataset.componentId;
-    const field = activeElement.dataset.componentField;
-    const line = activeElement.closest("[data-line-id]");
-    const lineId = line?.dataset.lineId;
-    const lineField = activeElement.dataset.lineField;
-    const selection = activeElement.type === "text" ? activeElement.selectionStart : null;
-    renderComponents();
-    const selector = componentId
-      ? `[data-component-id="${CSS.escape(componentId)}"] ${lineId
-        ? `[data-line-id="${CSS.escape(lineId)}"] [data-line-field="${CSS.escape(lineField)}"]`
-        : `[data-component-field="${CSS.escape(field)}"]`}`
-      : null;
-    const replacement = selector ? $(selector) : null;
-    if (replacement) {
-      replacement.focus();
-      if (selection !== null && replacement.type === "text") replacement.setSelectionRange(selection, selection);
-    }
+    document.querySelectorAll(".material-line[data-line-id]").forEach(element => {
+      const componentCard = element.closest("[data-component-id]");
+      const component = state.components.find(item => item.id === componentCard.dataset.componentId);
+      const line = component?.materials.find(item => item.id === element.dataset.lineId);
+      if (!line) return;
+      const material = materialById(line.materialId);
+      element.querySelector(".line-cost").textContent = money(number(line.kg) * (material ? effectiveRate(material) : 0));
+      element.querySelector(".line-scrap").textContent = money(number(line.scrapKg) * (material ? number(material.scrapRate) : 0));
+      const select = element.querySelector("select");
+      if (select) {
+        [...select.options].forEach(option => {
+          const optionMaterial = materialById(option.value);
+          if (optionMaterial) option.textContent = optionMaterial.name;
+        });
+      }
+    });
+
+    state.components.forEach(component => {
+      const card = $(`[data-component-id="${CSS.escape(component.id)}"]`);
+      if (!card) return;
+      const totals = componentTotals(component);
+      card.querySelector(".component-total").textContent = `${money(totals.net * number(component.quantity))} / valve`;
+      card.querySelector(".cost-breakdown").textContent = `Net component: ${money(totals.net)} × ${number(component.quantity)} per valve`;
+    });
   }
 
   const makeId = prefix => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -255,8 +258,7 @@
     const material = materialById(row.dataset.materialId);
     if (!material) return;
     material[field] = field === "name" ? event.target.value : number(event.target.value);
-    renderMaterialsPreservingFocus(event.target);
-    renderComponents();
+    refreshEditableDisplays();
     updateResults();
   });
   $("#materials-body").addEventListener("click", event => {
@@ -265,7 +267,7 @@
     state.materials = state.materials.filter(material => material.id !== id);
     state.components.forEach(component => { component.materials = component.materials.filter(line => line.materialId !== id); });
     renderMaterials();
-    renderComponentsPreservingFocus(event.target);
+    renderComponents();
     updateResults();
   });
   $("#components-list").addEventListener("input", event => {
@@ -281,7 +283,7 @@
       const line = component.materials.find(item => item.id === event.target.closest("[data-line-id]").dataset.lineId);
       if (line) line[lineField] = lineField === "materialId" ? event.target.value : number(event.target.value);
     }
-    renderComponents();
+    refreshEditableDisplays();
     updateResults();
   });
   $("#components-list").addEventListener("change", event => {
@@ -290,7 +292,7 @@
     const component = state.components.find(item => item.id === card.dataset.componentId);
     const line = component?.materials.find(item => item.id === event.target.closest("[data-line-id]").dataset.lineId);
     if (line) line.materialId = event.target.value;
-    renderComponents();
+    refreshEditableDisplays();
     updateResults();
   });
   $("#components-list").addEventListener("click", event => {
@@ -322,6 +324,16 @@
     };
     input.addEventListener("input", update);
     input.addEventListener("change", update);
+  });
+
+  $("#calculator").addEventListener("keydown", event => {
+    if (event.key !== "Enter" || !event.target.matches("input:not([type='hidden']), select")) return;
+    const fields = [...$("#calculator").querySelectorAll("input:not([type='hidden']), select")]
+      .filter(field => !field.disabled && field.getClientRects().length > 0);
+    const currentIndex = fields.indexOf(event.target);
+    if (currentIndex < 0) return;
+    event.preventDefault();
+    fields[(currentIndex + 1) % fields.length].focus();
   });
 
   renderAll();
