@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fa">
+    <meta name="description" content="Calculate manufacturing, delivered, and suggested selling costs for your products.">
+    <link rel="icon" href="data:,">
+    <title>Manufacturing Cost Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Costwise home">
+          <span class="brand-mark">C</span>
+          <span>costwise<span class="brand-period">.</span></span>
+        </a>
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <a class="nav-item active" href="#calculator"><span class="nav-icon">▦</span> Cost calculator</a>
+          <a class="nav-item" href="#materials"><span class="nav-icon">◫</span> Materials &amp; BOM</a>
+          <a class="nav-item" href="#overheads"><span class="nav-icon">◷</span> Factory overhead</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <span class="avatar">MC</span>
+          <span class="user-name">My workspace<small>Manufacturing</small></span>
+          <span class="more-icon">···</span>
+        </div>
+      </aside>
+
+      <main id="calculator" class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs">Workspace <span>/</span> Cost calculator</div>
+          <div class="topbar-right"><span class="saved-indicator"><span></span> Live calculations</span><button id="reset-button" class="reset-button" type="button">↺ <span>Reset example</span></button></div>
+        </header>
+
+        <div class="page-wrap">
+          <section class="page-heading">
+            <div>
+              <div class="eyebrow">PRODUCT COSTING</div>
+              <h1>Manufacturing cost calculator</h1>
+              <p>Build an accurate per-unit cost, from raw materials to your suggested selling price.</p>
+            </div>
+            <div class="product-fields">
+              <label class="field-label" for="product-name">PRODUCT / MODEL</label>
+              <input id="product-name" class="product-name-input" value="Brass valve · ½ inch" aria-label="Product and model">
+              <span class="product-badge"><span class="status-dot"></span> Costing in progress</span>
+            </div>
+          </section>
+
+          <section class="summary-grid" aria-label="Cost summary">
+            <article class="summary-card"><div class="summary-top"><span>GROSS MANUFACTURING</span><span class="summary-icon blue">◈</span></div><strong id="gross-total">₹0.00</strong><small>Before scrap recovery</small></article>
+            <article class="summary-card"><div class="summary-top"><span>NET MANUFACTURING</span><span class="summary-icon green">↘</span></div><strong id="net-total">₹0.00</strong><small>After scrap recovery</small></article>
+            <article class="summary-card"><div class="summary-top"><span>DELIVERED COST</span><span class="summary-icon amber">➜</span></div><strong id="delivered-total">₹0.00</strong><small>Manufacturing + transport</small></article>
+            <article class="summary-card selling-card"><div class="summary-top"><span>SUGGESTED SELLING PRICE</span><span class="summary-icon violet">✳</span></div><strong id="selling-total">₹0.00</strong><small id="profit-summary">At 20% target margin</small></article>
+          </section>
+
+          <section class="panel" id="materials">
+            <div class="panel-heading">
+              <div class="section-title-wrap"><span class="step-number">01</span><div><h2>Raw materials</h2><p>Calculate your effective purchase rate per kilogram.</p></div></div>
+              <button class="button button-secondary button-small" id="add-material" type="button"><span class="plus">+</span> Add material</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table material-table">
+                <thead><tr><th>Material</th><th>Purchase amount <span class="unit">(₹)</span></th><th>Purchased <span class="unit">(kg)</span></th><th>Extra expenses <span class="unit">(₹)</span></th><th>Scrap rate <span class="unit">(₹ / kg)</span></th><th>Effective rate <span class="unit">(₹ / kg)</span></th><th></th></tr></thead>
+                <tbody id="materials-body"></tbody>
+              </table>
+            </div>
+            <div class="formula-note"><span class="formula-icon">ƒ</span> Effective rate = (purchase amount + extra expenses) ÷ purchased kg</div>
+          </section>
+
+          <section class="panel" id="components">
+            <div class="panel-heading">
+              <div class="section-title-wrap"><span class="step-number">02</span><div><h2>Component bill of materials</h2><p>Add each part and the materials, processing, and scrap it uses.</p></div></div>
+              <button class="button button-primary button-small" id="add-component" type="button"><span class="plus">+</span> Add component</button>
+            </div>
+            <div id="components-list" class="components-list"></div>
+            <div class="formula-note"><span class="formula-icon">ƒ</span> Component cost = material + labour + machine + processing − scrap recovery</div>
+          </section>
+
+          <section class="panel" id="overheads">
+            <div class="panel-heading compact-heading">
+              <div class="section-title-wrap"><span class="step-number">03</span><div><h2>Assembly &amp; factory overhead</h2><p>Include indirect factory expenses once; don't double-count direct labour or electricity.</p></div></div>
+            </div>
+            <div class="input-grid">
+              <label class="input-card"><span>Assembly labour <small>₹ / valve</small></span><span class="currency-input"><b>₹</b><input data-setting="assemblyLabour" type="number" min="0" step="0.01"></span></label>
+              <label class="input-card"><span>Assembly machine <small>₹ / valve</small></span><span class="currency-input"><b>₹</b><input data-setting="assemblyMachine" type="number" min="0" step="0.01"></span></label>
+              <label class="input-card"><span>Consumables &amp; testing <small>₹ / valve</small></span><span class="currency-input"><b>₹</b><input data-setting="assemblyOther" type="number" min="0" step="0.01"></span></label>
+              <label class="input-card"><span>Monthly factory expenses <small>₹ / month</small></span><span class="currency-input"><b>₹</b><input data-setting="monthlyExpenses" type="number" min="0" step="0.01"></span></label>
+              <label class="input-card"><span>Productive machine hours <small>hours / month</small></span><span class="number-input"><input data-setting="productiveHours" type="number" min="0" step="0.01"><b>hrs</b></span></label>
+              <label class="input-card"><span>Machine time per valve <small>hours / valve</small></span><span class="number-input"><input data-setting="machineHoursPerUnit" type="number" min="0" step="0.001"><b>hrs</b></span></label>
+            </div>
+            <div class="overhead-result"><span><span class="result-icon">◷</span> Factory overhead per valve <small id="overhead-breakdown">₹0.00 / machine hour</small></span><strong id="overhead-total">₹0.00</strong></div>
+          </section>
+
+          <div class="two-column">
+            <section class="panel small-panel">
+              <div class="panel-heading compact-heading">
+                <div class="section-title-wrap"><span class="step-number">04</span><div><h2>Packaging</h2><p>Allocated cost for one valve.</p></div></div>
+              </div>
+              <div class="mini-input-grid">
+                <label>Individual bag <span class="currency-input"><b>₹</b><input data-setting="bagCost" type="number" min="0" step="0.01"></span></label>
+                <label>Small box cost <span class="currency-input"><b>₹</b><input data-setting="smallBoxCost" type="number" min="0" step="0.01"></span></label>
+                <label>Valves per small box <span class="number-input"><input data-setting="valvesPerBox" type="number" min="1" step="1"></span></label>
+                <label>Master carton cost <span class="currency-input"><b>₹</b><input data-setting="cartonCost" type="number" min="0" step="0.01"></span></label>
+                <label>Small boxes per carton <span class="number-input"><input data-setting="boxesPerCarton" type="number" min="1" step="1"></span></label>
+              </div>
+              <div class="small-result"><span>Packaging per valve</span><strong id="packaging-total">₹0.00</strong></div>
+            </section>
+
+            <section class="panel small-panel">
+              <div class="panel-heading compact-heading">
+                <div class="section-title-wrap"><span class="step-number">05</span><div><h2>Delivery &amp; pricing</h2><p>Set order transport and your profit target.</p></div></div>
+              </div>
+              <div class="mini-input-grid">
+                <label>Total transport expense <span class="currency-input"><b>₹</b><input data-setting="transportCost" type="number" min="0" step="0.01"></span></label>
+                <label>Delivered valve quantity <span class="number-input"><input data-setting="deliveredQuantity" type="number" min="1" step="1"><b>units</b></span></label>
+                <label>Profit method <span class="select-wrap"><select data-setting="profitMethod"><option value="margin">Target margin</option><option value="markup">Cost markup</option></select></span></label>
+                <label id="profit-label">Target profit margin <span class="number-input"><input data-setting="profitPercent" type="number" min="0" max="99.99" step="0.1"><b>%</b></span></label>
+              </div>
+              <div class="small-result"><span>Transport per valve</span><strong id="transport-total">₹0.00</strong></div>
+            </section>
+          </div>
+
+          <section class="cost-breakdown panel">
+            <div class="breakdown-heading"><div><div class="eyebrow">YOUR COST AT A GLANCE</div><h2 id="breakdown-title">Brass valve · ½ inch</h2></div><span class="currency-tag">All figures in INR (₹)</span></div>
+            <div class="breakdown-rows">
+              <div><span>Gross component cost</span><strong id="breakdown-components">₹0.00</strong></div>
+              <div><span>Assembly cost</span><strong id="breakdown-assembly">₹0.00</strong></div>
+              <div><span>Factory overhead</span><strong id="breakdown-overhead">₹0.00</strong></div>
+              <div><span>Packaging</span><strong id="breakdown-packaging">₹0.00</strong></div>
+              <div class="subtotal"><span>Gross manufacturing cost</span><strong id="breakdown-gross">₹0.00</strong></div>
+              <div class="deduction"><span>Less: scrap recovery</span><strong id="breakdown-scrap">−₹0.00</strong></div>
+              <div class="subtotal"><span>Net manufacturing cost</span><strong id="breakdown-net">₹0.00</strong></div>
+              <div><span>Transportation</span><strong id="breakdown-transport">₹0.00</strong></div>
+              <div class="delivered-row"><span>Delivered cost per valve</span><strong id="breakdown-delivered">₹0.00</strong></div>
+            </div>
+            <div class="price-result"><div><span id="price-result-label">Suggested selling price</span><small id="price-method-note">Includes target profit margin, before applicable GST</small></div><strong id="breakdown-selling">₹0.00</strong></div>
+          </section>
+          <footer class="page-footer"><span>Costwise <span class="brand-period">·</span> Product costing made clear.</span><span>Illustrative estimates only. Confirm actual production and tax figures before quoting.</span></footer>
+        </div>
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

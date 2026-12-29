@@ -1,2 +1,16 @@
-# calculator-of-manufacturing-cost
-calculator of manufacturing cost
+# Manufacturing Cost Calculator
+
+A lightweight, responsive browser calculator for estimating the manufacturing and selling cost of a product. Open `index.html` in a browser; no build step, server, account, or dependencies are required.
+
+## What it calculates
+
+- Effective raw-material rates: `(purchase amount + extra expenses) / purchased kg`
+- Component material, direct labour, machine, processing, and scrap recovery costs
+- Per-valve component cost using each component's bill-of-materials quantity
+- Assembly expenses, factory overhead allocated by machine hours, and packaging
+- Gross and net manufacturing cost, delivered cost, and suggested selling price
+- Target profit margin or cost markup
+
+Use **Add material** to create raw materials, then add one or more material lines to each component. Scrap rates are set on the raw-material row and scrap quantities on component material lines. Factory overhead is calculated as monthly expenses per productive machine hour multiplied by the product's machine hours per unit.
+
+The initial values are editable examples. **Reset example** restores them. Results are estimates before applicable GST; verify actual expenses and production figures before using them for a quote.
