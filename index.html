@@ -32,7 +32,7 @@
       <main id="calculator" class="main-content">
         <header class="topbar">
           <div class="breadcrumbs">Workspace <span>/</span> Cost calculator</div>
-          <div class="topbar-right"><span class="saved-indicator"><span></span> Live calculations</span><button id="reset-button" class="reset-button" type="button">↺ <span>Reset example</span></button></div>
+          <div class="topbar-right"><span class="saved-indicator"><span></span> Live calculations</span></div>
         </header>
 
         <div class="page-wrap">
@@ -44,7 +44,7 @@
             </div>
             <div class="product-fields">
               <label class="field-label" for="product-name">PRODUCT / MODEL</label>
-              <input id="product-name" class="product-name-input" value="Brass valve · ½ inch" aria-label="Product and model">
+              <input id="product-name" class="product-name-input" placeholder="Enter product or model" aria-label="Product and model">
               <span class="product-badge"><span class="status-dot"></span> Costing in progress</span>
             </div>
           </section>
@@ -126,8 +126,10 @@
             </section>
           </div>
 
-          <section class="cost-breakdown panel">
-            <div class="breakdown-heading"><div><div class="eyebrow">YOUR COST AT A GLANCE</div><h2 id="breakdown-title">Brass valve · ½ inch</h2></div><span class="currency-tag">All figures in INR (₹)</span></div>
+          <div class="calculate-action"><button class="button button-primary calculate-button" id="calculate-button" type="button">Calculate cost <span aria-hidden="true">↓</span></button></div>
+
+          <section class="cost-breakdown panel" id="cost-breakdown">
+            <div class="breakdown-heading"><div><div class="eyebrow">YOUR COST AT A GLANCE</div><h2 id="breakdown-title">Your product</h2></div><span class="currency-tag">All figures in INR (₹)</span></div>
             <div class="breakdown-rows">
               <div><span>Gross component cost</span><strong id="breakdown-components">₹0.00</strong></div>
               <div><span>Assembly cost</span><strong id="breakdown-assembly">₹0.00</strong></div>
@@ -141,7 +143,7 @@
             </div>
             <div class="price-result"><div><span id="price-result-label">Suggested selling price</span><small id="price-method-note">Includes target profit margin, before applicable GST</small></div><strong id="breakdown-selling">₹0.00</strong></div>
           </section>
-          <footer class="page-footer"><span>Costwise <span class="brand-period">·</span> Product costing made clear.</span><span>Illustrative estimates only. Confirm actual production and tax figures before quoting.</span></footer>
+          <footer class="page-footer"><span>Costwise <span class="brand-period">·</span> Product costing made clear.</span><span>Calculated figures are estimates. Confirm actual production and tax figures before quoting.</span></footer>
         </div>
       </main>
     </div>
