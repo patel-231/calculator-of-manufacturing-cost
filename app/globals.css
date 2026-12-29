@@ -1,0 +1,8 @@
+@import "tailwindcss";
+body { @apply bg-white text-neutral-800; }
+input, select { @apply block w-full rounded border border-neutral-300 px-3 py-2; }
+button { @apply rounded bg-neutral-900 px-4 py-2 text-white; }
+table { @apply w-full text-left text-sm; }
+td, th { @apply border-b border-neutral-200 p-2 whitespace-nowrap; }
+h1 { @apply mb-4 text-2xl font-semibold; }
+@media print { nav, .no-print { display: none !important; } }
